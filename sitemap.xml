@@ -14,42 +14,63 @@
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://kychome.com/services/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kychome.com/en/services/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kychome.com/services/"/>
   </url>
   <url>
     <loc>https://kychome.com/services/nominee-director/</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://kychome.com/services/nominee-director/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kychome.com/en/services/nominee-director/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kychome.com/services/nominee-director/"/>
   </url>
   <url>
     <loc>https://kychome.com/services/nominee-director/hong-kong/</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://kychome.com/services/nominee-director/hong-kong/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kychome.com/en/services/nominee-director/hong-kong/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kychome.com/services/nominee-director/hong-kong/"/>
   </url>
   <url>
     <loc>https://kychome.com/services/nominee-director/singapore/</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://kychome.com/services/nominee-director/singapore/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kychome.com/en/services/nominee-director/singapore/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kychome.com/services/nominee-director/singapore/"/>
   </url>
   <url>
     <loc>https://kychome.com/services/nominee-director/uk/</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://kychome.com/services/nominee-director/uk/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kychome.com/en/services/nominee-director/uk/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kychome.com/services/nominee-director/uk/"/>
   </url>
   <url>
     <loc>https://kychome.com/services/nominee-director/us/</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://kychome.com/services/nominee-director/us/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kychome.com/en/services/nominee-director/us/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kychome.com/services/nominee-director/us/"/>
   </url>
   <url>
     <loc>https://kychome.com/services/nominee-director/uae/</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://kychome.com/services/nominee-director/uae/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kychome.com/en/services/nominee-director/uae/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kychome.com/services/nominee-director/uae/"/>
   </url>
   <url>
     <loc>https://kychome.com/guide/</loc>
@@ -143,5 +164,68 @@
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kychome.com/en/services/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://kychome.com/services/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kychome.com/en/services/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kychome.com/services/"/>
+  </url>
+  <url>
+    <loc>https://kychome.com/en/services/nominee-director/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://kychome.com/services/nominee-director/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kychome.com/en/services/nominee-director/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kychome.com/services/nominee-director/"/>
+  </url>
+  <url>
+    <loc>https://kychome.com/en/services/nominee-director/hong-kong/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://kychome.com/services/nominee-director/hong-kong/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kychome.com/en/services/nominee-director/hong-kong/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kychome.com/services/nominee-director/hong-kong/"/>
+  </url>
+  <url>
+    <loc>https://kychome.com/en/services/nominee-director/singapore/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://kychome.com/services/nominee-director/singapore/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kychome.com/en/services/nominee-director/singapore/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kychome.com/services/nominee-director/singapore/"/>
+  </url>
+  <url>
+    <loc>https://kychome.com/en/services/nominee-director/uk/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://kychome.com/services/nominee-director/uk/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kychome.com/en/services/nominee-director/uk/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kychome.com/services/nominee-director/uk/"/>
+  </url>
+  <url>
+    <loc>https://kychome.com/en/services/nominee-director/us/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://kychome.com/services/nominee-director/us/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kychome.com/en/services/nominee-director/us/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kychome.com/services/nominee-director/us/"/>
+  </url>
+  <url>
+    <loc>https://kychome.com/en/services/nominee-director/uae/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://kychome.com/services/nominee-director/uae/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kychome.com/en/services/nominee-director/uae/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kychome.com/services/nominee-director/uae/"/>
   </url>
 </urlset>
