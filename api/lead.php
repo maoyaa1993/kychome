@@ -147,7 +147,13 @@ function tg_notify($row) {
         )));
         $ok = @file_get_contents($url, false, $ctx);
     }
-    return $ok !== false;
+    $okok = $ok !== false;
+    if (is_string($ok)) {
+        $j = json_decode($ok, true);
+        if (is_array($j) && empty($j['ok'])) { $okok = false; }
+    }
+    @file_put_contents(dirname(__DIR__) . '/_data/tg.log', date('c') . ' ' . ($okok ? 'ok' : 'fail ' . substr(is_string($ok) ? $ok : '', 0, 200)) . "\n", FILE_APPEND);
+    return $okok;
 }
 
 tg_notify($row);
