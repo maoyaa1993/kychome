@@ -245,9 +245,13 @@ td code,.th-note{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
 .tgfloat summary:hover{background:var(--green-d);transform:translateY(-2px)}
 .tgfloat summary svg{width:21px;height:21px}
 .tgfloat[open] summary{background:var(--green-d)}
+.tgfloat:not([open]) .tgpop{display:none}
 .tgpop{position:absolute;right:0;bottom:64px;width:232px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;box-shadow:0 14px 34px rgba(14,33,28,.18);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .tgpop img{display:block;width:196px;height:196px}
 .tgpop-go{display:block;width:100%}
 .tgpop-go b{display:block;font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--ink)}
 .tgpop-go span{display:block;margin-top:3px;font-size:12px;color:var(--ink-3)}
+.fcol-tg .tgqr{margin-bottom:10px;align-items:flex-start;padding:6px}
+.fcol-tg .tgbtn{padding:7px 12px;font-size:12px}
+.fcol-tg .tgbtn span{display:none}
 @media(max-width:600px){.tgfloat{right:14px;bottom:14px}.tgfloat summary{width:48px;height:48px}.tgpop{width:208px}.tgpop img{width:172px;height:172px}}
