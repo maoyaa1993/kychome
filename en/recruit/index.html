@@ -66,11 +66,12 @@
 <section class="pagehead"><div class="wrap">
   <span class="eyebrow">Recruit · Local directors</span>
   <h1>Become a local nominee director.</h1>
-  <p class="ans">A nominee director is a local resident appointed to the board of a company in their own country. You pass KYC, sign an appointment agreement, and are paid a monthly fee. We are recruiting residents in Hong Kong, Singapore, the UK, the US and the UAE.</p>
+  <p class="ans">A nominee director is a local resident appointed to the board of a company in their own country. You pass KYC, sign an appointment agreement, and are paid a monthly fee. We are recruiting residents in our five core jurisdictions — Hong Kong, Singapore, the UK, the US and the UAE — and in 41 more countries and regions (46 in total).</p>
   <div class="meta">
     <span class="chip">USD 300–800 / month</span>
     <span class="chip">4-step onboarding</span>
     <span class="chip">No relocation required</span>
+    <span class="chip">46 countries &amp; regions</span>
     <span class="chip">English / 中文</span>
   </div>
   <div class="actions" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px">
@@ -170,7 +171,7 @@
   <div class="shead">
     <span class="eyebrow">06 — Roles</span>
     <h2>Roles by country</h2>
-    <p>Pick the country you live in. Every page has its own requirements, the local law and the same application form.</p>
+    <p>The five core jurisdictions have their own page with requirements and local law. The other 41 countries and regions are listed below — apply with the same form and we confirm the local requirements for your country.</p>
   </div>
   <div class="jgrid">
     <a class="jcard" href="./hong-kong/"><span class="code">HK</span><h3>Hong Kong</h3><p>No statutory residency requirement; banks and platforms often ask for a local signer.</p><span class="eta">USD 300–800 / mo · apply ↗</span></a>
@@ -179,6 +180,18 @@
     <a class="jcard" href="./us/"><span class="code">US</span><h3>United States</h3><p>No residency requirement in Delaware or Wyoming; banks often ask for a US signer.</p><span class="eta">USD 300–800 / mo · apply ↗</span></a>
     <a class="jcard" href="./uae/"><span class="code">AE</span><h3>United Arab Emirates</h3><p>Free zone and mainland rules differ; many structures use a local service agent.</p><span class="eta">USD 300–800 / mo · apply ↗</span></a>
   </div>
+    <!-- AUTO:OTHER-COUNTRIES -->
+  <div class="shead" style="margin-top:34px"><span class="eyebrow">Also recruiting</span><h3 style="font-family:var(--sans);font-size:18px;font-weight:700;margin-top:6px">41 more countries and regions — case by case</h3></div>
+  <p style="margin-top:10px;color:var(--ink-2);max-width:46em">These countries have no separate detail page yet. Apply with the same form and pick your country; we confirm the local requirements for your country before matching.</p>
+  <div class="shead" style="margin-top:28px"><span class="eyebrow">Africa</span><h3 style="font-family:var(--sans);font-size:17px;font-weight:700;margin-top:4px">Africa · 6</h3></div>
+  <ul class="checklist two-col"><li><span>Nigeria</span></li><li><span>Kenya</span></li><li><span>Uganda</span></li><li><span>Algeria</span></li><li><span>Tanzania</span></li><li><span>Ghana</span></li></ul>
+  <div class="shead" style="margin-top:28px"><span class="eyebrow">Asia</span><h3 style="font-family:var(--sans);font-size:17px;font-weight:700;margin-top:4px">Asia · 11</h3></div>
+  <ul class="checklist two-col"><li><span>Sri Lanka</span></li><li><span>Indonesia</span></li><li><span>Philippines</span></li><li><span>Bangladesh</span></li><li><span>India</span></li><li><span>Vietnam</span></li><li><span>Thailand</span></li><li><span>Nepal</span></li><li><span>Pakistan</span></li><li><span>Syria</span></li><li><span>Afghanistan</span></li></ul>
+  <div class="shead" style="margin-top:28px"><span class="eyebrow">Europe</span><h3 style="font-family:var(--sans);font-size:17px;font-weight:700;margin-top:4px">Europe · 12</h3></div>
+  <ul class="checklist two-col"><li><span>Ukraine</span></li><li><span>Poland</span></li><li><span>Spain</span></li><li><span>Bulgaria</span></li><li><span>Latvia</span></li><li><span>Estonia</span></li><li><span>Romania</span></li><li><span>Czechia</span></li><li><span>Portugal</span></li><li><span>Netherlands</span></li><li><span>France</span></li><li><span>Germany</span></li></ul>
+  <div class="shead" style="margin-top:28px"><span class="eyebrow">Americas</span><h3 style="font-family:var(--sans);font-size:17px;font-weight:700;margin-top:4px">Americas · 12</h3></div>
+  <ul class="checklist two-col"><li><span>Mexico</span></li><li><span>Peru</span></li><li><span>Colombia</span></li><li><span>Brazil</span></li><li><span>Venezuela</span></li><li><span>Argentina</span></li><li><span>Bolivia</span></li><li><span>Ecuador</span></li><li><span>Paraguay</span></li><li><span>Chile</span></li><li><span>Honduras</span></li><li><span>Panama</span></li></ul>
+  <!-- /AUTO:OTHER-COUNTRIES -->
 </div></section>
 
 <section class="block"><div class="wrap">
@@ -214,7 +227,12 @@
     <div class="field"><label for="country">Country you live in</label>
       <select id="country" name="country" required>
         <option value="">Choose…</option>
-        <option>Hong Kong</option><option>Singapore</option><option>United Kingdom</option><option>United States</option><option>United Arab Emirates</option><option>Other</option>
+                <optgroup label="Core jurisdictions"><option>Hong Kong</option><option>Singapore</option><option>United Kingdom</option><option>United States</option><option>United Arab Emirates</option></optgroup>
+        <optgroup label="Africa"><option>Nigeria</option><option>Kenya</option><option>Uganda</option><option>Algeria</option><option>Tanzania</option><option>Ghana</option></optgroup>
+        <optgroup label="Asia"><option>Sri Lanka</option><option>Indonesia</option><option>Philippines</option><option>Bangladesh</option><option>India</option><option>Vietnam</option><option>Thailand</option><option>Nepal</option><option>Pakistan</option><option>Syria</option><option>Afghanistan</option></optgroup>
+        <optgroup label="Europe"><option>Ukraine</option><option>Poland</option><option>Spain</option><option>Bulgaria</option><option>Latvia</option><option>Estonia</option><option>Romania</option><option>Czechia</option><option>Portugal</option><option>Netherlands</option><option>France</option><option>Germany</option></optgroup>
+        <optgroup label="Americas"><option>Mexico</option><option>Peru</option><option>Colombia</option><option>Brazil</option><option>Venezuela</option><option>Argentina</option><option>Bolivia</option><option>Ecuador</option><option>Paraguay</option><option>Chile</option><option>Honduras</option><option>Panama</option></optgroup>
+        <option>Other</option>
       </select></div>
     <div class="field"><label for="role">Current occupation</label><input id="role" name="role" type="text" placeholder="e.g. accountant, company secretary, consultant"></div>
     <div class="field"><label for="note">Anything we should know</label><input id="note" name="note" type="text" placeholder="optional"></div>
@@ -239,7 +257,7 @@
   <div class="frow">
     <div class="fbrand" style="max-width:24em">
       <div style="display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="#0E5A4A"/><path d="M8.2 16.6 16 9.2 23.8 16.6" fill="none" stroke="#FAF8F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.8 21.4 14.9 24.4 20.4 18.4" fill="none" stroke="#C9B68C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>KYC Home</b><span>kychome.com</span></div>
-      <p style="margin-top:10px">Nominee directors and KYC compliance for companies going global.<br>HK · SG · UK · US · AE · +41 more countries and regions</p>
+      <p style="margin-top:10px">Nominee directors and KYC compliance for companies going global.<br>HK (Hong Kong) · SG (Singapore) · UK (United Kingdom) · US (United States) · AE (UAE) · +41 more countries and regions</p>
       <p style="margin-top:8px"><a href="https://t.me/Payerad" target="_blank" rel="noopener">Telegram · @Payerad</a></p>
     </div>
     <div class="fcol"><h4>Services</h4><a href="../../services/nominee-director/">Nominee director (中文)</a><a href="../../services/">All services (中文)</a></div>
