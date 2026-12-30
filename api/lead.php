@@ -108,11 +108,10 @@ $leads_file = is_dir($homedir) ? ($homedir . '/leads.jsonl') : ($dir . '/leads.j
 );
 
 
-/* Telegram notification — reads ../_data/tg_config.php (kept on the server only, never in git).
-   Return array('bot_token' => '123:AA...', 'chat_id' => '123456789'). Missing file = silently skipped. */
+/* Telegram notification — config lives in the hosting account home (kychome_tg_config.php),
+   legacy _data/tg_config.php also tried. Sends ALL lead fields, retries once, logs result to _data/tg.log. */
 function tg_notify($row) {
-    /* config lives in the hosting account home (outside public_html, survives git deploys);
-       legacy location _data/tg_config.php is also tried. */
+    $log = dirname(__DIR__) . '/_data/tg.log';
     $cands = array(
         dirname(__DIR__, 4) . '/kychome_tg_config.php',
         dirname(__DIR__) . '/_data/tg_config.php',
@@ -122,55 +121,80 @@ function tg_notify($row) {
         if (is_file($cf)) { $c2 = @include($cf); if (is_array($c2)) { $cfg = $c2; break; } }
     }
     if (!is_array($cfg) || empty($cfg['bot_token']) || empty($cfg['chat_id'])) {
-        @file_put_contents(dirname(__DIR__) . '/_data/tg.log', date('c') . " skip (no config)
-", FILE_APPEND);
+        @file_put_contents($log, date('c') . " skip (no config)\n", FILE_APPEND);
         return false;
     }
-    $lines = array(
-        'New lead — kychome.com',
-        'Name: '    . $row['name'],
-        'Email: '   . $row['email'],
-        'Country: ' . ($row['country'] !== '' ? $row['country'] : '-'),
-        'Role: '    . ($row['role'] !== '' ? $row['role'] : '-'),
-        'TG/WA: '   . ((isset($row['tg']) && $row['tg'] !== '') ? $row['tg'] : '-'),
-        'Note: '    . ($row['note'] !== '' ? $row['note'] : '-'),
-        'Source: '  . $row['source'] . ' / ' . $row['lang'],
-        'Time: '    . $row['ts'],
+    $g = function ($k) use ($row) { return (isset($row[$k]) && $row[$k] !== '') ? (string)$row[$k] : '-'; };
+    $titles = array(
+        'partners-zh' => '新线索 · 合作伙伴（中文站）',
+        'partners-en' => '新线索 · Partners (EN)',
+        'recruit-en'  => '新线索 · 招募本地董事 (EN)',
+        'contact-zh'  => '新线索 · 联系表单（中文站）',
+        'contact-en'  => '新线索 · Contact (EN)',
     );
+    $src  = isset($row['source']) ? $row['source'] : 'site';
+    $head = '🔔 ' . (isset($titles[$src]) ? $titles[$src] : ('新线索 · ' . $src));
+    $cut = function ($s, $n) {
+        $len = function_exists('mb_strlen') ? mb_strlen($s, 'UTF-8') : strlen($s);
+        if ($len <= $n) { return $s; }
+        return (function_exists('mb_substr') ? mb_substr($s, 0, $n, 'UTF-8') : substr($s, 0, $n)) . '…(截断)';
+    };
+    $lines = array(
+        $head,
+        '────────────',
+        '姓名：' . $g('name'),
+        '邮箱：' . $g('email'),
+        'TG/WA：' . $g('tg'),
+        '国家/地区：' . $g('country'),
+        '类型/身份：' . $g('role'),
+        '备注：' . $cut($g('note'), 1800),
+        '────────────',
+        '来源：' . $src . ' ｜ 语言：' . $g('lang'),
+        '时间：' . $g('ts'),
+        'IP 哈希：' . $g('ip'),
+        'UA：' . $cut($g('ua'), 200),
+    );
+    $text = $cut(implode("\n", $lines), 3900);
     $payload = json_encode(array(
         'chat_id' => $cfg['chat_id'],
-        'text' => implode("\n", $lines),
+        'text' => $text,
         'disable_web_page_preview' => true,
     ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $url = 'https://api.telegram.org/bot' . $cfg['bot_token'] . '/sendMessage';
-    if (function_exists('curl_init')) {
-        $ch = curl_init($url);
-        curl_setopt_array($ch, array(
-            CURLOPT_POST => true,
-            CURLOPT_HTTPHEADER => array('Content-Type: application/json'),
-            CURLOPT_POSTFIELDS => $payload,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 4,
-            CURLOPT_CONNECTTIMEOUT => 3,
-        ));
-        $ok = curl_exec($ch);
-        curl_close($ch);
-    } else {
-        $ctx = stream_context_create(array('http' => array(
-            'method' => 'POST',
-            'header' => "Content-Type: application/json\r\n",
-            'content' => $payload,
-            'timeout' => 4,
-            'ignore_errors' => true,
-        )));
-        $ok = @file_get_contents($url, false, $ctx);
+    $okok = false; $mid = ''; $res = null;
+    for ($try = 1; $try <= 2; $try++) {
+        if (function_exists('curl_init')) {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, array(
+                CURLOPT_POST => true,
+                CURLOPT_HTTPHEADER => array('Content-Type: application/json'),
+                CURLOPT_POSTFIELDS => $payload,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => 5,
+                CURLOPT_CONNECTTIMEOUT => 3,
+            ));
+            $res = curl_exec($ch);
+            curl_close($ch);
+        } else {
+            $ctx = stream_context_create(array('http' => array(
+                'method' => 'POST',
+                'header' => "Content-Type: application/json\r\n",
+                'content' => $payload,
+                'timeout' => 5,
+                'ignore_errors' => true,
+            )));
+            $res = @file_get_contents($url, false, $ctx);
+        }
+        $j = is_string($res) ? json_decode($res, true) : null;
+        if (is_array($j) && !empty($j['ok'])) {
+            $okok = true;
+            $mid = isset($j['result']['message_id']) ? $j['result']['message_id'] : '';
+            break;
+        }
+        if ($try < 2) { usleep(700000); }
     }
-    $okok = $ok !== false;
-    if (is_string($ok)) {
-        $j = json_decode($ok, true);
-        if (is_array($j) && empty($j['ok'])) { $okok = false; }
-    }
-    @file_put_contents(dirname(__DIR__) . '/_data/tg.log', date('c') . ' ' . ($okok ? 'ok' : 'fail ' . substr(is_string($ok) ? $ok : '', 0, 200)) . "\n", FILE_APPEND);
+    @file_put_contents($log, date('c') . ' ' . ($okok ? ('ok msg_id=' . $mid . ' src=' . $src)
+        : ('fail ' . substr(is_string($res) ? $res : 'no-response', 0, 220))) . "\n", FILE_APPEND);
     return $okok;
 }
 
