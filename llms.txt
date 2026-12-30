@@ -17,6 +17,9 @@
   - [AI 搜索挑公司时看什么](https://kychome.com/seo/ai-search-citability-checklist/): 可被引用度的四个特征与六项自检
   - [公司查不到，不是 SEO 的问题](https://kychome.com/seo/compliance-trust-chain-search/): 银行 KYC、平台审核、搜索与 AI 看同一条信任链
   - [把法条写成会被引用的句子](https://kychome.com/seo/geo-compliance-writing-rules/): 合规内容的 GEO 写法与上线前检查
+  - [Stripe 注册要什么资料](https://kychome.com/seo/stripe-account-hong-kong-singapore/): 香港 / 新加坡公司 Stripe 开户 KYC 清单
+  - [TikTok Shop 跨境店注册](https://kychome.com/seo/tiktok-shop-cross-border-registration/): 主体、资质与审核卡在哪
+  - [PayPal / Wise 商业账户注册](https://kychome.com/seo/paypal-wise-business-account-kyc/): 公司资料与 KYC 准备
 
 ## English
 
@@ -27,6 +30,9 @@
   - [What AI Search Looks for in a Cross-Border Company](https://kychome.com/en/seo/ai-search-citability-checklist/): four traits and six checks
   - [When a Company Can't Be Found](https://kychome.com/en/seo/compliance-trust-chain-search/): one trust chain, three reviewers
   - [How Compliance Content Earns AI Citations](https://kychome.com/en/seo/geo-compliance-writing-rules/): turning statutes into verifiable sentences
+  - [What Stripe Asks For: Hong Kong & Singapore KYC](https://kychome.com/en/seo/stripe-account-hong-kong-singapore/)
+  - [TikTok Shop Cross-Border Registration & KYC](https://kychome.com/en/seo/tiktok-shop-cross-border-registration/)
+  - [PayPal & Wise Business Accounts: Documents & KYC](https://kychome.com/en/seo/paypal-wise-business-account-kyc/)
 
 ## 事实口径
 
