@@ -124,45 +124,62 @@ function tg_notify($row) {
         @file_put_contents($log, date('c') . " skip (no config)\n", FILE_APPEND);
         return false;
     }
-    $g = function ($k) use ($row) { return (isset($row[$k]) && $row[$k] !== '') ? (string)$row[$k] : '-'; };
+    $g = function ($k) use ($row) { return (isset($row[$k]) && $row[$k] !== '') ? (string)$row[$k] : ''; };
+    $cut = function ($s, $n) {
+        $len = function_exists('mb_strlen') ? mb_strlen($s, 'UTF-8') : strlen($s);
+        if ($len <= $n) { return $s; }
+        return (function_exists('mb_substr') ? mb_substr($s, 0, $n, 'UTF-8') : substr($s, 0, $n)) . '…（已截断）';
+    };
+    $e = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); };
+
+    $src = isset($row['source']) ? $row['source'] : 'site';
     $titles = array(
         'partners-zh' => '新线索 · 合作伙伴（中文站）',
         'partners-en' => '新线索 · Partners (EN)',
         'recruit-en'  => '新线索 · 招募本地董事 (EN)',
-        'contact-zh'  => '新线索 · 联系表单（中文站）',
+        'contact-zh'  => '新线索 · 联系入口（中文站）',
         'contact-en'  => '新线索 · Contact (EN)',
     );
-    $src  = isset($row['source']) ? $row['source'] : 'site';
-    $head = '🔔 ' . (isset($titles[$src]) ? $titles[$src] : ('新线索 · ' . $src));
-    $cut = function ($s, $n) {
-        $len = function_exists('mb_strlen') ? mb_strlen($s, 'UTF-8') : strlen($s);
-        if ($len <= $n) { return $s; }
-        return (function_exists('mb_substr') ? mb_substr($s, 0, $n, 'UTF-8') : substr($s, 0, $n)) . '…(截断)';
-    };
-    $lines = array(
-        $head,
-        '────────────',
-        '姓名：' . $g('name'),
-        '邮箱：' . $g('email'),
-        'TG/WA：' . $g('tg'),
-        '国家/地区：' . $g('country'),
-        '类型/身份：' . $g('role'),
-        '备注：' . $cut($g('note'), 1800),
-        '────────────',
-        '来源：' . $src . ' ｜ 语言：' . $g('lang'),
-        '时间：' . $g('ts'),
-        'IP 哈希：' . $g('ip'),
-        'UA：' . $cut($g('ua'), 200),
-    );
-    $text = $cut(implode("\n", $lines), 3900);
-    $payload = json_encode(array(
-        'chat_id' => $cfg['chat_id'],
-        'text' => $text,
-        'disable_web_page_preview' => true,
-    ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $label = isset($titles[$src]) ? $titles[$src] : ('新线索 · ' . $src);
+
+    $out = array('🔔 <b>' . $e($label) . '</b>', '');
+    foreach (array('name' => '姓名', 'email' => '邮箱', 'tg' => 'TG / WA',
+                   'country' => '国家 / 地区', 'role' => '类型 / 身份') as $k => $lab) {
+        $v = $g($k);
+        if ($v === '') { continue; }
+        $out[] = '<b>' . $e($lab) . '</b>  ' . $e($v);
+    }
+    $note = $g('note');
+    if ($note !== '') {
+        $out[] = '';
+        $out[] = '<b>备注</b>';
+        $out[] = $e($cut($note, 1800));
+    }
+    $t = strtotime($g('ts'));
+    $when = ($t === false) ? $g('ts') : (gmdate('Y-m-d H:i', $t + 8 * 3600) . ' 北京时间');
+    $out[] = '';
+    $out[] = '<b>来源</b> ' . $e($src) . ' · 语言 ' . $e($g('lang') !== '' ? $g('lang') : '-');
+    $out[] = '<b>时间</b> ' . $e($when);
+    $ua = $g('ua');
+    $out[] = '<b>IP</b> ' . $e($g('ip')) . ($ua !== '' ? ' · UA ' . $e($cut($ua, 160)) : '');
+    $text = $cut(implode("\n", $out), 3900);
+
     $url = 'https://api.telegram.org/bot' . $cfg['bot_token'] . '/sendMessage';
     $okok = false; $mid = ''; $res = null;
     for ($try = 1; $try <= 2; $try++) {
+        if ($try === 1) {
+            $payload = json_encode(array(
+                'chat_id' => $cfg['chat_id'], 'text' => $text,
+                'parse_mode' => 'HTML', 'disable_web_page_preview' => true,
+            ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } else {
+            /* fallback: plain text without parse_mode, so a formatting issue never blocks delivery */
+            $plain = html_entity_decode(strip_tags($text), ENT_QUOTES, 'UTF-8');
+            $payload = json_encode(array(
+                'chat_id' => $cfg['chat_id'], 'text' => $plain,
+                'disable_web_page_preview' => true,
+            ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
         if (function_exists('curl_init')) {
             $ch = curl_init($url);
             curl_setopt_array($ch, array(
@@ -177,11 +194,8 @@ function tg_notify($row) {
             curl_close($ch);
         } else {
             $ctx = stream_context_create(array('http' => array(
-                'method' => 'POST',
-                'header' => "Content-Type: application/json\r\n",
-                'content' => $payload,
-                'timeout' => 5,
-                'ignore_errors' => true,
+                'method' => 'POST', 'header' => "Content-Type: application/json\r\n",
+                'content' => $payload, 'timeout' => 5, 'ignore_errors' => true,
             )));
             $res = @file_get_contents($url, false, $ctx);
         }
@@ -191,10 +205,10 @@ function tg_notify($row) {
             $mid = isset($j['result']['message_id']) ? $j['result']['message_id'] : '';
             break;
         }
-        if ($try < 2) { usleep(700000); }
+        if ($try < 2) { usleep(600000); }
     }
     @file_put_contents($log, date('c') . ' ' . ($okok ? ('ok msg_id=' . $mid . ' src=' . $src)
-        : ('fail ' . substr(is_string($res) ? $res : 'no-response', 0, 220))) . "\n", FILE_APPEND);
+        : ('fail ' . substr(is_string($res) ? $res : 'no-response', 0, 200))) . "\n", FILE_APPEND);
     return $okok;
 }
 
