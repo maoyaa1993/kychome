@@ -101,6 +101,57 @@ $row = array(
     FILE_APPEND | LOCK_EX
 );
 
+
+/* Telegram notification — reads ../_data/tg_config.php (kept on the server only, never in git).
+   Return array('bot_token' => '123:AA...', 'chat_id' => '123456789'). Missing file = silently skipped. */
+function tg_notify($row) {
+    $cfg_file = dirname(__DIR__) . '/_data/tg_config.php';
+    if (!is_file($cfg_file)) { return false; }
+    $cfg = @include($cfg_file);
+    if (!is_array($cfg) || empty($cfg['bot_token']) || empty($cfg['chat_id'])) { return false; }
+    $lines = array(
+        'New lead — kychome.com',
+        'Name: '    . $row['name'],
+        'Email: '   . $row['email'],
+        'Country: ' . ($row['country'] !== '' ? $row['country'] : '-'),
+        'Role: '    . ($row['role'] !== '' ? $row['role'] : '-'),
+        'Note: '    . ($row['note'] !== '' ? $row['note'] : '-'),
+        'Source: '  . $row['source'] . ' / ' . $row['lang'],
+        'Time: '    . $row['ts'],
+    );
+    $payload = json_encode(array(
+        'chat_id' => $cfg['chat_id'],
+        'text' => implode("\n", $lines),
+        'disable_web_page_preview' => true,
+    ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $url = 'https://api.telegram.org/bot' . $cfg['bot_token'] . '/sendMessage';
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, array(
+            CURLOPT_POST => true,
+            CURLOPT_HTTPHEADER => array('Content-Type: application/json'),
+            CURLOPT_POSTFIELDS => $payload,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 4,
+            CURLOPT_CONNECTTIMEOUT => 3,
+        ));
+        $ok = curl_exec($ch);
+        curl_close($ch);
+    } else {
+        $ctx = stream_context_create(array('http' => array(
+            'method' => 'POST',
+            'header' => "Content-Type: application/json\r\n",
+            'content' => $payload,
+            'timeout' => 4,
+            'ignore_errors' => true,
+        )));
+        $ok = @file_get_contents($url, false, $ctx);
+    }
+    return $ok !== false;
+}
+
+tg_notify($row);
+
 /* optional notification — silently ignored if no mailbox exists yet */
 @mail('hi@payer.ad', '[kychome.com lead] ' . $name . ' — ' . $country,
       json_encode($row, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT),

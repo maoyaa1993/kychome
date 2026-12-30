@@ -228,3 +228,26 @@ td code,.th-note{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
   table{min-width:560px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+
+/* telegram: footer pill + QR + floating QR card */
+.tgrow{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-top:14px}
+.tgbtn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid var(--line-2);border-radius:999px;background:#fff;color:var(--ink-2);font-size:13px;transition:border-color .18s,color .18s}
+.tgbtn:hover{border-color:var(--green);color:var(--green)}
+.tgbtn svg{flex:none;width:15px;height:15px;color:var(--green)}
+.tgbtn b{font-family:var(--mono);font-weight:500;font-size:12px;color:var(--ink);letter-spacing:.02em}
+.tgqr{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 9px 6px;background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--ink-3);font-size:10.5px;line-height:1;transition:border-color .18s}
+.tgqr img{display:block;width:92px;height:92px}
+.tgqr:hover{border-color:var(--line-2)}
+.tgfloat{position:fixed;right:22px;bottom:22px;z-index:40}
+.tgfloat summary{list-style:none;width:52px;height:52px;border-radius:999px;background:var(--green);color:#F4F8F5;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 22px rgba(14,90,74,.26);transition:background .18s,transform .18s}
+.tgfloat summary::-webkit-details-marker{display:none}
+.tgfloat summary:hover{background:var(--green-d);transform:translateY(-2px)}
+.tgfloat summary svg{width:21px;height:21px}
+.tgfloat[open] summary{background:var(--green-d)}
+.tgpop{position:absolute;right:0;bottom:64px;width:232px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;box-shadow:0 14px 34px rgba(14,33,28,.18);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.tgpop img{display:block;width:196px;height:196px}
+.tgpop-go{display:block;width:100%}
+.tgpop-go b{display:block;font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--ink)}
+.tgpop-go span{display:block;margin-top:3px;font-size:12px;color:var(--ink-3)}
+@media(max-width:600px){.tgfloat{right:14px;bottom:14px}.tgfloat summary{width:48px;height:48px}.tgpop{width:208px}.tgpop img{width:172px;height:172px}}
