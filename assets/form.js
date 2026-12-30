@@ -32,14 +32,14 @@
           if (msg) {
             msg.textContent = (err === 'rate_limited')
               ? (form.getAttribute('data-rate') || 'Too many submissions — please try again later.')
-              : (form.getAttribute('data-fail') || 'Could not send. Please message us on Telegram @Payerad.');
+              : (form.getAttribute('data-fail') || 'Could not send. Please message us on Telegram @kychome001.');
             msg.className = 'note';
           }
         }
       }).catch(function () {
         if (btn) { btn.disabled = false; }
         if (msg) {
-          msg.textContent = form.getAttribute('data-fail') || 'Could not send. Please message us on Telegram @Payerad.';
+          msg.textContent = form.getAttribute('data-fail') || 'Could not send. Please message us on Telegram @kychome001.';
           msg.className = 'note';
         }
       });
