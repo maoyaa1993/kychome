@@ -14,6 +14,7 @@
 - [阿联酋本地董事](https://kychome.com/services/nominee-director/uae/): 自由区与大陆区要求不同
 - [出海指南](https://kychome.com/guide/): 香港开户、新加坡 ACRA 文件、开户被拒的 5 个原因
 - [支持国家与地区](https://kychome.com/coverage/): 覆盖 46 个国家与地区（5 个核心辖区 + 41 个按个案评估）
+- [合作伙伴](https://kychome.com/partners/): 招募 46 国本地律所、会计秘书、代办与介绍人，按项目协商
 - [出海实操](https://kychome.com/seo/): Stripe、TikTok Shop、PayPal / Wise 注册与 KYC 指南
   - [AI 搜索挑公司时看什么](https://kychome.com/seo/ai-search-citability-checklist/): 可被引用度的四个特征与六项自检
   - [公司查不到，不是 SEO 的问题](https://kychome.com/seo/compliance-trust-chain-search/): 银行 KYC、平台审核、搜索与 AI 看同一条信任链
@@ -28,6 +29,7 @@
 - [Coverage](https://kychome.com/en/coverage/): 46 countries and regions (5 core jurisdictions + 41 assessed case by case)
 - [Recruit: become a local nominee director](https://kychome.com/en/recruit/): USD 300–800/month, KYC required
   - [Hong Kong](https://kychome.com/en/recruit/hong-kong/) · [Singapore](https://kychome.com/en/recruit/singapore/) · [UK](https://kychome.com/en/recruit/uk/) · [US](https://kychome.com/en/recruit/us/) · [UAE](https://kychome.com/en/recruit/uae/)
+- [Partners](https://kychome.com/en/partners/): local firms, secretaries, agents and referrers in 46 countries — terms per project
 - [Playbook](https://kychome.com/en/seo/): Stripe, TikTok Shop and PayPal onboarding for cross-border companies
   - [What AI Search Looks for in a Cross-Border Company](https://kychome.com/en/seo/ai-search-citability-checklist/): four traits and six checks
   - [When a Company Can't Be Found](https://kychome.com/en/seo/compliance-trust-chain-search/): one trust chain, three reviewers

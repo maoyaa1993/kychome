@@ -49,6 +49,7 @@ $name    = field($in, 'name', 120);
 $email   = field($in, 'email', 190);
 $country = field($in, 'country', 60);
 $role    = field($in, 'role', 120);
+$tg      = field($in, 'tg', 120);
 $note    = field($in, 'note', 2000);
 $lang    = field($in, 'lang', 5);
 $source  = field($in, 'source', 40);
@@ -90,6 +91,7 @@ $row = array(
     'email'   => $email,
     'country' => $country,
     'role'    => $role,
+    'tg'      => $tg,
     'note'    => $note,
     'ip'      => substr(sha1($ip), 0, 12),
     'ua'      => field(array('ua' => $_SERVER['HTTP_USER_AGENT'] ?? ''), 'ua', 200),
@@ -126,6 +128,7 @@ function tg_notify($row) {
         'Email: '   . $row['email'],
         'Country: ' . ($row['country'] !== '' ? $row['country'] : '-'),
         'Role: '    . ($row['role'] !== '' ? $row['role'] : '-'),
+        'TG/WA: '   . ((isset($row['tg']) && $row['tg'] !== '') ? $row['tg'] : '-'),
         'Note: '    . ($row['note'] !== '' ? $row['note'] : '-'),
         'Source: '  . $row['source'] . ' / ' . $row['lang'],
         'Time: '    . $row['ts'],
