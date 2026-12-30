@@ -105,10 +105,21 @@ $row = array(
 /* Telegram notification — reads ../_data/tg_config.php (kept on the server only, never in git).
    Return array('bot_token' => '123:AA...', 'chat_id' => '123456789'). Missing file = silently skipped. */
 function tg_notify($row) {
-    $cfg_file = dirname(__DIR__) . '/_data/tg_config.php';
-    if (!is_file($cfg_file)) { return false; }
-    $cfg = @include($cfg_file);
-    if (!is_array($cfg) || empty($cfg['bot_token']) || empty($cfg['chat_id'])) { return false; }
+    /* config lives in the hosting account home (outside public_html, survives git deploys);
+       legacy location _data/tg_config.php is also tried. */
+    $cands = array(
+        dirname(__DIR__, 4) . '/kychome_tg_config.php',
+        dirname(__DIR__) . '/_data/tg_config.php',
+    );
+    $cfg = null;
+    foreach ($cands as $cf) {
+        if (is_file($cf)) { $c2 = @include($cf); if (is_array($c2)) { $cfg = $c2; break; } }
+    }
+    if (!is_array($cfg) || empty($cfg['bot_token']) || empty($cfg['chat_id'])) {
+        @file_put_contents(dirname(__DIR__) . '/_data/tg.log', date('c') . " skip (no config)
+", FILE_APPEND);
+        return false;
+    }
     $lines = array(
         'New lead — kychome.com',
         'Name: '    . $row['name'],
