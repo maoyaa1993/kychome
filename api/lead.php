@@ -110,7 +110,7 @@ $leads_file = is_dir($homedir) ? ($homedir . '/leads.jsonl') : ($dir . '/leads.j
 
 /* Telegram notification — config lives in the hosting account home (kychome_tg_config.php),
    legacy _data/tg_config.php also tried. Sends ALL lead fields, retries once, logs result to _data/tg.log. */
-function tg_notify($row) {
+function tg_notify($row, $leads_file = '') {
     $log = dirname(__DIR__) . '/_data/tg.log';
     $cands = array(
         dirname(__DIR__, 4) . '/kychome_tg_config.php',
@@ -142,6 +142,25 @@ function tg_notify($row) {
     );
     $label = isset($titles[$src]) ? $titles[$src] : ('新线索 · ' . $src);
 
+    /* today's lead count (Beijing date, UTC+8) from the leads file */
+    $today_cnt = 0; $total_cnt = 0;
+    if ($leads_file !== '' && is_file($leads_file)) {
+        $today = gmdate('Y-m-d', time() + 8 * 3600);
+        $fh = @fopen($leads_file, 'r');
+        if ($fh) {
+            while (($ln = fgets($fh)) !== false) {
+                $ln = trim($ln);
+                if ($ln === '') { continue; }
+                $total_cnt++;
+                $r = json_decode($ln, true);
+                if (is_array($r) && isset($r['ts'])) {
+                    $tt = strtotime($r['ts']);
+                    if ($tt !== false && gmdate('Y-m-d', $tt + 8 * 3600) === $today) { $today_cnt++; }
+                }
+            }
+            fclose($fh);
+        }
+    }
     $out = array('🔔 <b>' . $e($label) . '</b>', '');
     foreach (array('name' => '姓名', 'email' => '邮箱', 'tg' => 'TG / WA',
                    'country' => '国家 / 地区', 'role' => '类型 / 身份') as $k => $lab) {
@@ -160,6 +179,7 @@ function tg_notify($row) {
     $out[] = '';
     $out[] = '<b>来源</b> ' . $e($src) . ' · 语言 ' . $e($g('lang') !== '' ? $g('lang') : '-');
     $out[] = '<b>时间</b> ' . $e($when);
+    $out[] = '📊 <b>今日新增线索</b> ' . $today_cnt . ' 条 · 累计 ' . $total_cnt . ' 条';
     $ua = $g('ua');
     $out[] = '<b>IP</b> ' . $e($g('ip')) . ($ua !== '' ? ' · UA ' . $e($cut($ua, 160)) : '');
     $text = $cut(implode("\n", $out), 3900);
@@ -207,12 +227,12 @@ function tg_notify($row) {
         }
         if ($try < 2) { usleep(600000); }
     }
-    @file_put_contents($log, date('c') . ' ' . ($okok ? ('ok msg_id=' . $mid . ' src=' . $src)
+    @file_put_contents($log, date('c') . ' ' . ($okok ? ('ok msg_id=' . $mid . ' src=' . $src . ' today=' . $today_cnt . ' total=' . $total_cnt)
         : ('fail ' . substr(is_string($res) ? $res : 'no-response', 0, 200))) . "\n", FILE_APPEND);
     return $okok;
 }
 
-tg_notify($row);
+tg_notify($row, $leads_file);
 
 /* optional notification — silently ignored if no mailbox exists yet */
 @mail('hi@payer.ad', '[kychome.com lead] ' . $name . ' — ' . $country,
