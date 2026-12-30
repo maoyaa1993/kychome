@@ -97,8 +97,12 @@ $row = array(
     'ua'      => field(array('ua' => $_SERVER['HTTP_USER_AGENT'] ?? ''), 'ua', 200),
 );
 
+/* store leads outside public_html when possible: git deploys may clean untracked files in public_html */
+$homedir = dirname(__DIR__, 4) . '/kychome_data';
+if (!is_dir($homedir)) { @mkdir($homedir, 0755, true); }
+$leads_file = is_dir($homedir) ? ($homedir . '/leads.jsonl') : ($dir . '/leads.jsonl');
 @file_put_contents(
-    $dir . '/leads.jsonl',
+    $leads_file,
     json_encode($row, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n",
     FILE_APPEND | LOCK_EX
 );
