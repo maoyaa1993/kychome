@@ -255,3 +255,9 @@ td code,.th-note{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
 .fcol-tg .tgbtn{padding:7px 12px;font-size:12px}
 .fcol-tg .tgbtn span{display:none}
 @media(max-width:600px){.tgfloat{right:14px;bottom:14px}.tgfloat summary{width:48px;height:48px}.tgpop{width:208px}.tgpop img{width:172px;height:172px}}
+
+/* interim fix: footer telegram column must beat `footer .fcol a{display:block}` */
+.fcol-tg{flex:0 0 132px}
+footer .fcol a.tgqr,footer .fcol a.tgbtn{display:inline-flex;width:auto}
+footer .fcol a.tgqr{flex-direction:column;align-items:flex-start;gap:5px;padding:7px 9px 6px;background:#fff;border:1px solid var(--line);border-radius:14px}
+footer .fcol a.tgbtn{align-items:center;gap:7px;padding:7px 11px;border:1px solid var(--line-2);border-radius:999px;background:#fff;margin-top:10px}
