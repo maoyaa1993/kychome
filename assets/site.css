@@ -173,6 +173,9 @@ td code,.th-note{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
 .checklist{display:grid;gap:10px}
 .checklist li{display:flex;gap:10px;font-size:14.5px;color:var(--ink-2)}
 .checklist svg{flex:none;color:var(--green);margin-top:4px}
+.numlist{display:grid;gap:10px;counter-reset:n}
+.numlist li{display:flex;gap:12px;font-size:14.5px;color:var(--ink-2);counter-increment:n}
+.numlist li::before{content:counter(n,decimal-leading-zero);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--green);padding-top:4px;flex:none}
 .note{border-left:3px solid var(--sand);padding:12px 16px;background:#FBFAF5;font-size:13.5px;color:var(--ink-2);border-radius:0 10px 10px 0}
 
 /* form */
