@@ -173,6 +173,7 @@ td code,.th-note{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
 .checklist{display:grid;gap:10px}
 .checklist li{display:flex;gap:10px;font-size:14.5px;color:var(--ink-2)}
 .checklist svg{flex:none;color:var(--green);margin-top:4px}
+.checklist.two-col{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
 .numlist{display:grid;gap:10px;counter-reset:n}
 .numlist li{display:flex;gap:12px;font-size:14.5px;color:var(--ink-2);counter-increment:n}
 .numlist li::before{content:counter(n,decimal-leading-zero);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--green);padding-top:4px;flex:none}
