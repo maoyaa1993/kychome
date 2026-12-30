@@ -1,0 +1,29 @@
+# KYC之家 / KYC Home
+
+> Nominee directors, nominee shareholders, registered office and KYC compliance for companies going global — Hong Kong, Singapore, the UK, the US and the UAE. 中文主站 kychome.com；英文子目录 /en/。
+
+## 中文主站
+
+- [首页](https://kychome.com/): 四类服务与五个辖区的入口
+- [服务总览](https://kychome.com/services/): 本地法人董事、名义股东、注册地址、KYC 支持
+- [本地法人董事](https://kychome.com/services/nominee-director/): 五个辖区的要求对比
+- [香港本地董事](https://kychome.com/services/nominee-director/hong-kong/): Cap. 622 无居住地要求，银行 KYC 才要本地负责人
+- [新加坡本地董事](https://kychome.com/services/nominee-director/singapore/): 至少 1 名通常居住在新加坡的董事
+- [英国本地董事](https://kychome.com/services/nominee-director/uk/): Companies Act 2006 无居住地要求
+- [美国本地董事](https://kychome.com/services/nominee-director/us/): 特拉华 / 怀俄明，无居住地要求
+- [阿联酋本地董事](https://kychome.com/services/nominee-director/uae/): 自由区与大陆区要求不同
+- [出海指南](https://kychome.com/guide/): 香港开户、新加坡 ACRA 文件、开户被拒的 5 个原因
+
+## English
+
+- [KYC Home (EN)](https://kychome.com/en/)
+- [Recruit: become a local nominee director](https://kychome.com/en/recruit/): USD 300–800/month, KYC required
+  - [Hong Kong](https://kychome.com/en/recruit/hong-kong/) · [Singapore](https://kychome.com/en/recruit/singapore/) · [UK](https://kychome.com/en/recruit/uk/) · [US](https://kychome.com/en/recruit/us/) · [UAE](https://kychome.com/en/recruit/uae/)
+
+## 事实口径
+
+- 香港《公司条例》(Cap. 622) 不要求董事居住在香港；本地董事需求来自银行与平台 KYC。
+- 新加坡《公司法》要求至少 1 名通常居住在新加坡的董事。
+- 英国、美国（特拉华 / 怀俄明）公司法不要求董事居住在当地。
+- 费用与周期标注为「示例」，正式报价按个案。
+- 联系方式：Telegram @Payerad

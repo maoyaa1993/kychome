@@ -1,0 +1,6 @@
+# kychome.com — www → apex, custom 404
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.kychome\.com$ [NC]
+RewriteRule ^(.*)$ https://kychome.com/$1 [R=301,L]
+
+ErrorDocument 404 /404.html
