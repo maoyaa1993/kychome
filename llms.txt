@@ -13,7 +13,7 @@
 - [美国本地董事](https://kychome.com/services/nominee-director/us/): 特拉华 / 怀俄明，无居住地要求
 - [阿联酋本地董事](https://kychome.com/services/nominee-director/uae/): 自由区与大陆区要求不同
 - [出海指南](https://kychome.com/guide/): 香港开户、新加坡 ACRA 文件、开户被拒的 5 个原因
-- [SEO / GEO 观察](https://kychome.com/seo/): 出海合规与搜索流量
+- [出海实操](https://kychome.com/seo/): Stripe、TikTok Shop、PayPal / Wise 注册与 KYC 指南
   - [AI 搜索挑公司时看什么](https://kychome.com/seo/ai-search-citability-checklist/): 可被引用度的四个特征与六项自检
   - [公司查不到，不是 SEO 的问题](https://kychome.com/seo/compliance-trust-chain-search/): 银行 KYC、平台审核、搜索与 AI 看同一条信任链
   - [把法条写成会被引用的句子](https://kychome.com/seo/geo-compliance-writing-rules/): 合规内容的 GEO 写法与上线前检查
@@ -23,7 +23,7 @@
 - [KYC Home (EN)](https://kychome.com/en/)
 - [Recruit: become a local nominee director](https://kychome.com/en/recruit/): USD 300–800/month, KYC required
   - [Hong Kong](https://kychome.com/en/recruit/hong-kong/) · [Singapore](https://kychome.com/en/recruit/singapore/) · [UK](https://kychome.com/en/recruit/uk/) · [US](https://kychome.com/en/recruit/us/) · [UAE](https://kychome.com/en/recruit/uae/)
-- [SEO / GEO Insights](https://kychome.com/en/seo/): compliance content and search
+- [Playbook](https://kychome.com/en/seo/): Stripe, TikTok Shop and PayPal onboarding for cross-border companies
   - [What AI Search Looks for in a Cross-Border Company](https://kychome.com/en/seo/ai-search-citability-checklist/): four traits and six checks
   - [When a Company Can't Be Found](https://kychome.com/en/seo/compliance-trust-chain-search/): one trust chain, three reviewers
   - [How Compliance Content Earns AI Citations](https://kychome.com/en/seo/geo-compliance-writing-rules/): turning statutes into verifiable sentences
