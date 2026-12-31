@@ -1,0 +1,8 @@
+# kychome.com — admin area: no directory listing, serve index.php, never cache, never index
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+  Header set Cache-Control "no-store, max-age=0"
+</IfModule>
