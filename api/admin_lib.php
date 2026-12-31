@@ -246,11 +246,34 @@ function kh_login($uname, $pass) {
     unset($g[$key]);
     kh_guard_save($g);
     kh_set_auth_cookie(kh_make_token($cfg, $uname));
+    kh_login_alert($uname, $user);
     return array('ok' => true, 'user' => array('name' => $uname, 'role' => (string)$user['role']));
 }
 
+/* ---- login alert: every successful login pings the owner on Telegram (best effort, 1 try, never blocks login) ---- */
+function kh_login_alert($uname, $user) {
+    $ip = isset($_SERVER['REMOTE_ADDR']) ? (string)$_SERVER['REMOTE_ADDR'] : 'unknown';
+    $ua = isset($_SERVER['HTTP_USER_AGENT']) ? (string)$_SERVER['HTTP_USER_AGENT'] : '';
+    $ua = function_exists('mb_substr') ? mb_substr($ua, 0, 160, 'UTF-8') : substr($ua, 0, 160);
+    $e = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); };
+    $role = isset($user['role']) ? (string)$user['role'] : '';
+    $lines = array();
+    $lines[] = '🔐 <b>线索后台登录</b>';
+    $lines[] = '账号 <b>' . $e($uname) . '</b> · 权限 ' . $e($role === 'admin' ? '管理员' : '只读');
+    $lines[] = '时间 ' . kh_bj_now();
+    $lines[] = 'IP ' . $e($ip);
+    if ($ua !== '') { $lines[] = 'UA ' . $e($ua); }
+    $lines[] = '不是你本人？马上改密码并告诉我。';
+    $r = kh_tg_send(implode("\n", $lines), 1);
+    $tail = !empty($r['ok'])
+        ? ('ok msg_id=' . (isset($r['msg_id']) ? $r['msg_id'] : ''))
+        : ('fail ' . (isset($r['res']) ? substr((string)$r['res'], 0, 120) : 'unknown'));
+    @file_put_contents(dirname(__DIR__) . '/_data/tg.log', gmdate('c') . ' login-alert ' . $tail . ' user=' . $uname . "\n", FILE_APPEND);
+    return $r;
+}
+
 /* ---- Telegram (same bot config as api/lead.php: kychome_tg_config.php in account home) ---- */
-function kh_tg_send($text_html) {
+function kh_tg_send($text_html, $tries = 2) {
     $cands = array(
         kh_home() . '/kychome_tg_config.php',
         dirname(__DIR__) . '/_data/tg_config.php',
@@ -265,7 +288,7 @@ function kh_tg_send($text_html) {
     if (!$cfg) { return array('ok' => false, 'res' => 'no tg config'); }
     $url = 'https://api.telegram.org/bot' . $cfg['bot_token'] . '/sendMessage';
     $res = null;
-    for ($try = 1; $try <= 2; $try++) {
+    for ($try = 1; $try <= $tries; $try++) {
         if ($try === 1) {
             $payload = json_encode(array(
                 'chat_id' => $cfg['chat_id'], 'text' => $text_html,
@@ -301,7 +324,7 @@ function kh_tg_send($text_html) {
         if (is_array($j) && !empty($j['ok'])) {
             return array('ok' => true, 'msg_id' => isset($j['result']['message_id']) ? $j['result']['message_id'] : '');
         }
-        if ($try < 2) { usleep(600000); }
+        if ($try < $tries) { usleep(600000); }
     }
     return array('ok' => false, 'res' => substr(is_string($res) ? $res : 'no-response', 0, 200));
 }
