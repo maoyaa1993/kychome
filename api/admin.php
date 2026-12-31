@@ -82,15 +82,13 @@ function kh_filtered_leads() {
     $out = array();
     foreach ($leads as $l) {
         $s = kh_st_of($map, $l['id']);
-        if ($st === '') {
-            if ($s === 'deleted') { continue; }
-        } elseif ($s !== $st) {
-            continue;
-        }
+        if ($st !== '' && $s !== $st) { continue; }
         if ($from !== '' && $l['date'] < $from) { continue; }
         if ($to !== '' && $l['date'] > $to) { continue; }
         if ($src !== '' && $l['source'] !== $src) { continue; }
-        if ($ctry !== '' && $l['country'] !== $ctry) { continue; }
+        if ($ctry === '__empty') {
+            if ($l['country'] !== '') { continue; }
+        } elseif ($ctry !== '' && $l['country'] !== $ctry) { continue; }
         if ($q !== '') {
             $hay = implode(' ', array($l['name'], $l['email'], $l['note'], $l['tg'], $l['country'], $l['role'], $l['source']));
             $hit = function_exists('mb_stripos') ? mb_stripos($hay, $q, 0, 'UTF-8') : stripos($hay, $q);
@@ -143,9 +141,9 @@ if ($action === 'list') {
         if (!isset($idx[$d])) {
             $t = strtotime($d . ' 00:00:00 UTC');
             $w = ($t !== false) ? (int)gmdate('w', $t) : 0;
-            $label = ($d === $today) ? '今天' : (($d === $yday) ? '昨天' : ($d . ' ' . $wdays[$w]));
+            $label = ($d === $today) ? '今天' : (($d === $yday) ? '昨天' : $d);
             $idx[$d] = count($days);
-            $days[] = array('date' => $d, 'label' => $label, 'count' => 0, 'leads' => array());
+            $days[] = array('date' => $d, 'label' => $label, 'wd' => $wdays[$w], 'count' => 0, 'leads' => array());
         }
         $i = $idx[$d];
         $days[$i]['count']++;
@@ -160,15 +158,16 @@ if ($action === 'list') {
         );
     }
 
-    /* facets from all non-deleted leads */
-    $srcN = array(); $ctryN = array();
+    /* facets across all leads (the list shows every status, so counts must too) */
+    $srcN = array(); $ctryN = array(); $emptyCt = 0;
     foreach (kh_load_leads() as $l) {
-        if (kh_st_of(kh_status_map(), $l['id']) === 'deleted') { continue; }
         $sk = $l['source'];
         $srcN[$sk] = isset($srcN[$sk]) ? $srcN[$sk] + 1 : 1;
         if ($l['country'] !== '') {
             $ck = $l['country'];
             $ctryN[$ck] = isset($ctryN[$ck]) ? $ctryN[$ck] + 1 : 1;
+        } else {
+            $emptyCt++;
         }
     }
     $sources = array();
@@ -176,6 +175,7 @@ if ($action === 'list') {
     $countries = array();
     foreach ($ctryN as $k => $n) { $countries[] = array('value' => $k, 'n' => $n); }
     usort($countries, function ($a, $b) { return $b['n'] - $a['n']; });
+    if ($emptyCt > 0) { $countries[] = array('value' => '__empty', 'n' => $emptyCt); }
 
     out(200, array(
         'ok' => true,

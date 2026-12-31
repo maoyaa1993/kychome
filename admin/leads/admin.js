@@ -1,81 +1,56 @@
-/* KYC之家 · 线索后台 (/admin/leads/) — vanilla JS, no dependencies. Data: /api/admin.php */
+/* KYC之家 · 线索后台 (/admin/leads/) — vanilla JS, no dependencies. Markup/design: frontend-engineer (build/admin-ui). */
 (function () {
   'use strict';
   var API = '/api/admin.php';
+  var list = document.querySelector('[data-el="list"]');
+  if (!list) { return; }                       /* login page uses plain server-side POST */
 
-  function $(sel, root) { return (root || document).querySelector(sel); }
-  function eel(root, name) { return root.querySelector('[data-el="' + name + '"]'); }
-  function show(node, on) { if (node) { if (on) { node.removeAttribute('hidden'); } else { node.setAttribute('hidden', ''); } } }
+  var user = window.KH_USER || { name: '', role: 'read' };
+  var isAdmin = user.role === 'admin';
+  if (!isAdmin) { document.body.classList.add('is-readonly'); }
 
-  /* =================== login page =================== */
-  var loginForm = document.getElementById('login-form');
-  if (loginForm) {
-    var lerr = document.getElementById('login-err');
-    var lbtn = document.getElementById('login-btn');
-    var lu = document.getElementById('login-u');
-    var lp = document.getElementById('login-p');
-    loginForm.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      show(lerr, false);
-      lbtn.disabled = true;
-      var old = lbtn.textContent;
-      lbtn.textContent = '登录中…';
-      fetch(API + '?action=login', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch' },
-        body: JSON.stringify({ u: lu.value.trim(), p: lp.value })
-      }).then(function (r) {
-        return r.json().catch(function () { return null; }).then(function (j) { return { r: r, j: j }; });
-      }).then(function (x) {
-        if (x.r.ok && x.j && x.j.ok) { location.reload(); return; }
-        lerr.textContent = (x.j && x.j.msg) || '登录失败，请重试';
-        show(lerr, true);
-        lp.value = '';
-        lp.focus();
-        lbtn.disabled = false;
-        lbtn.textContent = old;
-      }).catch(function () {
-        lerr.textContent = '网络错误，请重试';
-        show(lerr, true);
-        lbtn.disabled = false;
-        lbtn.textContent = old;
-      });
-    });
-    if (lu) { lu.focus(); }
-    return;
-  }
+  function q(sel, root) { return (root || document).querySelector(sel); }
+  function show(n, on) { if (n) { n.hidden = !on; } }
 
-  /* =================== dashboard =================== */
-  if (!document.getElementById('list')) { return; }
-
-  var role = (window.KH_USER && window.KH_USER.role) || 'read';
-  var filters = { from: '', to: '', source: '', country: '', q: '', status: '' };
-  var els = {
-    loading: $('[data-el="loading"]'),
-    error: $('[data-el="error"]'),
-    empty: $('[data-el="empty"]'),
-    noresult: $('[data-el="noresult"]'),
-    list: document.getElementById('list'),
-    line: $('[data-el="result-line"]'),
-    now: $('[data-el="now"]'),
-    readnote: $('[data-el="read-note"]')
+  var el = {
+    loading: document.querySelector('[data-el="state-loading"]'),
+    empty: document.querySelector('[data-el="state-empty"]'),
+    noresult: document.querySelector('[data-el="state-noresult"]'),
+    error: document.querySelector('[data-el="state-error"]'),
+    errorMsg: document.querySelector('[data-el="error-msg"]'),
+    retry: document.querySelector('[data-el="retry"]'),
+    refresh: document.querySelector('[data-el="refresh"]'),
+    line: document.querySelector('[data-el="result-line"]'),
+    now: document.querySelector('[data-el="now"]'),
+    exportBtn: document.querySelector('[data-el="export-csv"]'),
+    reset: document.querySelector('[data-el="filter-reset"]'),
+    reset2: document.querySelector('[data-el="filter-reset-2"]'),
+    filters: document.querySelector('[data-el="filters"]'),
+    from: document.querySelector('[data-el="filter-from"]'),
+    to: document.querySelector('[data-el="filter-to"]'),
+    source: document.querySelector('[data-el="filter-source"]'),
+    country: document.querySelector('[data-el="filter-country"]'),
+    kw: document.querySelector('[data-el="filter-q"]'),
+    toast: document.querySelector('[data-el="toast"]'),
+    toastMsg: document.querySelector('[data-el="toast-msg"]')
   };
-  var f = {
-    from: document.getElementById('f-from'),
-    to: document.getElementById('f-to'),
-    source: document.getElementById('f-source'),
-    country: document.getElementById('f-country'),
-    status: document.getElementById('f-status'),
-    q: document.getElementById('f-q')
-  };
-  var tplDay = document.getElementById('tpl-day');
-  var tplLead = document.getElementById('tpl-lead');
+  var tplDay = document.querySelector('[data-tpl="day-group"]');
+  var tplLead = document.querySelector('[data-tpl="lead-row"]');
 
+  var SRC_SHORT = {
+    'contact-zh': '联系·中文', 'contact-en': '联系·英文',
+    'partners-zh': '合作伙伴·中文', 'partners-en': '合作伙伴·英文',
+    'recruit-en': '招募董事·英文', 'site': '未分类'
+  };
+  var SVG_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>';
+  var SVG_TG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>';
+  var SVG_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  var SVG_FLAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg>';
+
+  /* ---------- helpers ---------- */
   function apiGet(action, qs) {
-    return fetch(API + '?action=' + action + (qs ? '&' + qs : ''), {
-      credentials: 'same-origin',
-      headers: { 'X-Requested-With': 'fetch' }
+    return fetch(API + '?action=' + action + (qs ? ('&' + qs) : ''), {
+      credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' }
     }).then(function (r) {
       if (r.status === 401) { location.reload(); throw new Error('登录已过期，请重新登录'); }
       return r.json().catch(function () { return null; }).then(function (j) {
@@ -87,8 +62,7 @@
 
   function apiPost(action, body) {
     return fetch(API + '?action=' + action, {
-      method: 'POST',
-      credentials: 'same-origin',
+      method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch' },
       body: JSON.stringify(body)
     }).then(function (r) {
@@ -100,249 +74,337 @@
     });
   }
 
+  var toastTimer = null;
+  function toast(msg, isErr) {
+    el.toastMsg.textContent = msg;
+    el.toast.classList.toggle('err', !!isErr);
+    show(el.toast, true);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { show(el.toast, false); }, 2600);
+  }
+
   function qsOfFilters() {
     var p = new URLSearchParams();
-    Object.keys(filters).forEach(function (k) { if (filters[k]) { p.set(k, filters[k]); } });
+    if (el.from.value) { p.set('from', el.from.value); }
+    if (el.to.value) { p.set('to', el.to.value); }
+    if (el.source.value) { p.set('source', el.source.value); }
+    if (el.country.value) { p.set('country', el.country.value); }
+    if (el.kw.value.trim()) { p.set('q', el.kw.value.trim()); }
     return p.toString();
   }
 
-  function setText(root, name, txt) {
-    var n = eel(root, name);
-    if (n) { n.textContent = txt; }
-    return n;
+  function hasFilters() {
+    return !!(el.from.value || el.to.value || el.source.value || el.country.value || el.kw.value.trim());
   }
 
-  function safeHttp(url) {
-    return /^https?:\/\//i.test(url) ? url : '';
+  function fmtBj(ts) {
+    var d = new Date((ts + 8 * 3600) * 1000);
+    return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()) + ' ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* ---------- suspicion hint (visual only, conservative) ---------- */
+  function looksSuspicious(l) {
+    var em = (l.email || '').toLowerCase();
+    var dom = em.indexOf('@') >= 0 ? em.split('@').pop() : '';
+    if (/(^|\.)(test|example|mailinator|guerrillamail)\.(com|org|net)$/.test(dom)) { return true; }
+    var nm = (l.name || '').trim();
+    if (nm.length > 0 && nm.length < 3 && nm.indexOf(' ') < 0) { return true; }
+    if (/^(asdf|asdasd|qwer|qwerty|test|xxx+|111+|aaa+|\.+)$/i.test(nm)) { return true; }
+    return false;
   }
 
-  function linkify(dd, text, url) {
-    dd.textContent = '';
-    if (!text) { dd.textContent = '—'; return; }
-    if (url) {
+  /* ---------- rendering ---------- */
+  function chip(k, v, linkUrl, svg) {
+    var span = document.createElement('span');
+    span.className = 'contact-chip';
+    if (svg) { span.insertAdjacentHTML('beforeend', svg); }
+    var kk = document.createElement('span'); kk.className = 'k'; kk.textContent = k;
+    var bb = document.createElement('b'); bb.textContent = v;
+    span.appendChild(kk);
+    if (linkUrl) {
       var a = document.createElement('a');
-      a.href = url;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.textContent = text;
-      dd.appendChild(a);
+      a.href = linkUrl; a.target = '_blank'; a.rel = 'noopener';
+      a.style.color = 'inherit'; a.style.textDecoration = 'underline';
+      a.appendChild(bb); span.appendChild(a);
     } else {
-      dd.textContent = text;
+      span.appendChild(bb);
     }
+    return span;
+  }
+
+  function tgLink(tg) {
+    if (/^@[\w.]{3,}$/.test(tg)) { return { label: 'TG', url: 'https://t.me/' + tg.slice(1), svg: SVG_TG }; }
+    if (/^https?:\/\/t\.me\//i.test(tg)) { return { label: 'TG', url: tg, svg: SVG_TG }; }
+    if (/^\+?[\d][\d\s-]{5,}$/.test(tg)) { return { label: 'WhatsApp', url: 'https://wa.me/' + tg.replace(/[^\d]/g, ''), svg: SVG_CHAT }; }
+    return { label: 'TG / WA', url: '', svg: SVG_TG };
+  }
+
+  function buildLead(l) {
+    var node = tplLead.content.firstElementChild.cloneNode(true);
+    node.dataset.id = l.id;
+    node.dataset.status = l.status;
+    node.dataset.source = l.source;
+
+    var t = q('.lead-time', node);
+    t.textContent = l.time;
+    t.setAttribute('datetime', l.date + 'T' + l.time);
+
+    var nm = q('.lead-name', node);
+    if (l.name) { nm.textContent = l.name; }
+    else { nm.innerHTML = '<span class="empty">未填姓名</span>'; }
+
+    var em = q('.lead-email', node);
+    if (l.email) {
+      em.href = 'mailto:' + l.email;
+      em.textContent = l.email;
+    } else {
+      var sp = document.createElement('span');
+      sp.className = 'lead-email empty';
+      sp.textContent = '未填邮箱';
+      em.parentNode.replaceChild(sp, em);
+    }
+
+    var meta = q('.lead-meta', node);
+    var tag = q('.tag-src', meta);
+    tag.classList.add('src-' + String(l.source || 'site').replace(/[^a-z0-9-]/gi, ''));
+    tag.textContent = SRC_SHORT[l.source] || l.sourceLabel || l.source;
+
+    var ct = q('.country', meta);
+    ct.insertAdjacentHTML('beforeend', SVG_PIN);
+    if (l.country) { ct.appendChild(document.createTextNode(l.country)); }
+    else { ct.classList.add('empty'); ct.appendChild(document.createTextNode('未填写')); }
+
+    if (l.tg) {
+      var ti = tgLink(l.tg);
+      meta.appendChild(chip(ti.label, l.tg, ti.url, ti.svg));
+    }
+    if (l.role) {
+      meta.appendChild(chip('类型', l.role, '', ''));
+    }
+    if (looksSuspicious(l)) {
+      node.dataset.flag = 'suspicious';
+      var fc = document.createElement('span');
+      fc.className = 'flag-chip';
+      fc.insertAdjacentHTML('afterbegin', SVG_FLAG);
+      fc.appendChild(document.createTextNode('疑似无效提交'));
+      meta.appendChild(fc);
+    }
+
+    /* status segmented control */
+    var btns = node.querySelectorAll('.st-btn');
+    Array.prototype.forEach.call(btns, function (b) {
+      b.setAttribute('aria-pressed', b.dataset.status === l.status ? 'true' : 'false');
+      if (!isAdmin) { b.setAttribute('disabled', 'disabled'); }
+      b.addEventListener('click', function () {
+        if (!isAdmin || b.dataset.status === node.dataset.status) { return; }
+        var next = b.dataset.status;
+        if (next === 'deleted' && !window.confirm('把这条线索标为「删除」？删除的线索仍会显示（带删除线），但不再计入统计；点回其他状态即可恢复。')) { return; }
+        setStatus(node, l.id, next, btns, b);
+      });
+    });
+
+    /* note */
+    var note = (l.note || '').trim();
+    var noteLine = q('.note-line', node);
+    var noteBox = q('.lead-note', node);
+    if (!note) {
+      var ne = document.createElement('span');
+      ne.className = 'note-empty';
+      ne.textContent = '未填写备注';
+      noteLine.removeChild(q('.msgsrc', noteLine));
+      noteLine.removeChild(q('.note-txt', noteLine));
+      noteLine.appendChild(ne);
+    } else if (note.length > 60 || /\n/.test(note)) {
+      var prev = q('.note-txt', noteLine);
+      prev.classList.add('note-prev');
+      prev.dataset.el = 'note-preview';
+      prev.textContent = note.slice(0, 52).replace(/\s+/g, ' ') + '…';
+      var tgBtn = document.createElement('button');
+      tgBtn.type = 'button';
+      tgBtn.className = 'note-toggle';
+      tgBtn.setAttribute('aria-expanded', 'false');
+      tgBtn.dataset.el = 'note-toggle';
+      tgBtn.innerHTML = '<span>展开</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      noteLine.appendChild(tgBtn);
+      var full = document.createElement('div');
+      full.className = 'note-full';
+      full.dataset.el = 'note-full';
+      full.hidden = true;
+      var nh = document.createElement('span');
+      nh.className = 'nh';
+      nh.textContent = '备注全文 · ' + note.length + ' 字';
+      full.appendChild(nh);
+      full.appendChild(document.createTextNode(note));
+      noteBox.appendChild(full);
+      tgBtn.addEventListener('click', function () {
+        var open = tgBtn.getAttribute('aria-expanded') === 'true';
+        tgBtn.setAttribute('aria-expanded', String(!open));
+        tgBtn.querySelector('span').textContent = open ? '展开' : '收起';
+        full.hidden = open;
+      });
+    } else {
+      q('.note-txt', noteLine).textContent = note;
+    }
+
+    /* raw details (IP / UA / language / id) — collapsed */
+    var det = document.createElement('details');
+    det.className = 'lead-more';
+    var sum = document.createElement('summary');
+    sum.textContent = '详情';
+    det.appendChild(sum);
+    var raw = document.createElement('div');
+    raw.className = 'raw';
+    var lines = [
+      '来源 ' + l.source + '（' + l.sourceLabel + '） · 语言 ' + (l.lang || '-'),
+      'IP ' + (l.ip || '-'),
+      'UA ' + (l.ua || '-'),
+      'ID ' + l.id
+    ];
+    raw.textContent = lines.join('\n');
+    det.appendChild(raw);
+    noteBox.appendChild(det);
+
+    return node;
+  }
+
+  function setStatus(node, id, next, btns, clicked) {
+    Array.prototype.forEach.call(btns, function (b) { b.disabled = true; });
+    apiPost('status', { id: id, s: next }).then(function (j) {
+      node.dataset.status = j.status;
+      Array.prototype.forEach.call(btns, function (b) {
+        b.setAttribute('aria-pressed', b.dataset.status === j.status ? 'true' : 'false');
+        b.disabled = false;
+      });
+      toast('已标记为「' + j.label + '」');
+      load(false);
+    }).catch(function (e) {
+      Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
+      toast('保存失败：' + e.message, true);
+    });
   }
 
   function renderStats(d) {
     var s = d.stats || {};
-    setText(document, 'stat-today', s.today == null ? '–' : String(s.today));
-    setText(document, 'stat-week', s.week == null ? '–' : String(s.week));
-    setText(document, 'stat-total', s.total == null ? '–' : String(s.total));
-    setText(document, 'stat-pending', s.pending == null ? '–' : String(s.pending));
-    setText(document, 'stat-week-from', s.weekStart ? ('从 ' + s.weekStart + ' 起') : '');
-    setText(document, 'stat-invalid', s.invalid ? ('另有 ' + s.invalid + ' 条无效未计入') : '');
+    document.querySelector('[data-el="stat-today"]').textContent = s.today == null ? '–' : s.today;
+    document.querySelector('[data-el="stat-week"]').textContent = s.week == null ? '–' : s.week;
+    document.querySelector('[data-el="stat-total"]').textContent = s.total == null ? '–' : s.total;
+    document.querySelector('[data-el="stat-pending"]').textContent = s.pending == null ? '–' : s.pending;
+    var wn = document.querySelector('[data-el="stat-week-note"]');
+    if (wn && s.weekStart) { wn.textContent = '自 ' + s.weekStart + '（周一）起'; }
+    var tn = document.querySelector('[data-el="stat-total-note"]');
+    if (tn) { tn.textContent = s.invalid ? ('不含无效（' + s.invalid + ' 条）/ 已删除') : '不含无效 / 已删除'; }
   }
 
-  function fillSelect(sel, items, allLabel) {
+  function fillSelect(sel, items) {
     var cur = sel.value;
     while (sel.options.length > 1) { sel.remove(1); }
     items.forEach(function (it) {
       var o = document.createElement('option');
       o.value = it.value;
-      o.textContent = it.label + '（' + it.n + '）';
+      o.textContent = it.label;
       sel.appendChild(o);
     });
     sel.value = cur;
     if (sel.value !== cur) { sel.value = ''; }
   }
 
-  function buildLead(l, statuses) {
-    var node = tplLead.content.firstElementChild.cloneNode(true);
-    node.dataset.id = l.id;
-    node.dataset.status = l.status;
-
-    setText(node, 'l-time', l.time);
-    setText(node, 'l-name', l.name || '（无姓名）');
-    setText(node, 'l-mail', l.email || '');
-    var ct = eel(node, 'l-country');
-    ct.textContent = l.country || '';
-    var src = eel(node, 'l-src');
-    src.textContent = l.sourceLabel;
-    src.classList.add('src-' + String(l.source || 'site').replace(/[^a-z0-9-]/gi, ''));
-    var st = eel(node, 'l-status');
-    st.textContent = l.statusLabel;
-    st.classList.add('st-' + l.status);
-    /* admins change the status with the <select> (coloured by data-status); the pill is only for read-only accounts */
-    if (role === 'admin') { st.style.display = 'none'; }
-
-    /* body */
-    var b = eel(node, 'body');
-    linkify(eel(node, 'b-email'), l.email, l.email ? ('mailto:' + l.email) : '');
-    var tgurl = '';
-    if (l.tg) {
-      if (/^@[\w.]{3,}$/.test(l.tg)) { tgurl = 'https://t.me/' + l.tg.slice(1); }
-      else if (/^https?:\/\/t\.me\//i.test(l.tg)) { tgurl = l.tg; }
-      else if (/^\+?\d[\d\s-]{5,}$/.test(l.tg)) { tgurl = 'https://wa.me/' + l.tg.replace(/[^\d]/g, ''); }
-    }
-    linkify(eel(node, 'b-tg'), l.tg, safeHttp(tgurl));
-    setText(node, 'b-country', l.country || '—');
-    setText(node, 'b-role', l.role || '—');
-    setText(node, 'b-source', l.sourceLabel + ' · ' + l.source + (l.lang ? (' · ' + l.lang) : ''));
-    setText(node, 'b-when', l.date + ' ' + l.time + ' 北京时间');
-    setText(node, 'b-ip', (l.ip || '—') + (l.ua ? ('  ' + l.ua) : ''));
-    setText(node, 'b-id', 'ID ' + l.id);
-
-    var noteWrap = eel(node, 'note-wrap');
-    var note = l.note || '';
-    if (note.trim() !== '') {
-      show(noteWrap, true);
-      var clip = eel(node, 'note-clip');
-      var clipTxt = eel(node, 'note-clip-txt');
-      var more = eel(node, 'note-more');
-      clipTxt.textContent = note;
-      if (note.length > 120 || note.split(/\r?\n/).length > 2) {
-        show(more, true);
-        more.textContent = '展开全文（' + note.length + ' 字）';
-        more.addEventListener('click', function () {
-          var open = clip.classList.toggle('open');
-          more.textContent = open ? '收起' : ('展开全文（' + note.length + ' 字）');
-        });
-      }
-    } else {
-      show(noteWrap, false);
-    }
-
-    /* expand/collapse */
-    var toggle = eel(node, 'toggle');
-    toggle.addEventListener('click', function () {
-      var open = node.classList.toggle('open');
-      b.hidden = !open;
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-
-    /* status control (admin only) */
-    var sel = eel(node, 'status-select');
-    if (role !== 'admin') {
-      sel.disabled = true;
-    } else {
-      sel.value = l.status;
-      sel.addEventListener('change', function () {
-        var prev = node.dataset.status;
-        var next = sel.value;
-        if (next === prev) { return; }
-        if (next === 'deleted' && !window.confirm('把这条线索标为「删除」？默认列表里不再显示（把状态筛选切到「已删除」可以找回）。')) {
-          sel.value = prev;
-          return;
-        }
-        sel.disabled = true;
-        apiPost('status', { id: l.id, s: next }).then(function (j) {
-          node.dataset.status = j.status;
-          st.textContent = j.label;
-          st.className = 'l-st st st-' + j.status;
-          setText(node, 'l-status', j.label);
-          eel(node, 'l-status').className = 'l-st st st-' + j.status;
-          load(false);
-        }).catch(function (e) {
-          sel.value = prev;
-          sel.disabled = false;
-          window.alert('改状态失败：' + e.message);
-        });
-      });
-    }
-    return node;
-  }
-
-  function renderList(d) {
-    els.list.textContent = '';
-    var days = d.days || [];
-    var statuses = d.statuses || {};
-    if (!days.length) {
-      if (d.matched === 0 && !hasFilters()) {
-        show(els.empty, true);
-        show(els.noresult, false);
-      } else {
-        show(els.empty, false);
-        show(els.noresult, true);
-      }
-      return;
-    }
-    show(els.empty, false);
-    show(els.noresult, false);
-    days.forEach(function (day) {
-      var sec = tplDay.content.firstElementChild.cloneNode(true);
-      setText(sec, 'day-label', day.label);
-      setText(sec, 'day-count', day.count + ' 条');
-      var host = eel(sec, 'day-list');
-      day.leads.forEach(function (l) { host.appendChild(buildLead(l, statuses)); });
-      els.list.appendChild(sec);
-    });
-  }
-
-  function hasFilters() {
-    return !!(filters.from || filters.to || filters.source || filters.country || filters.q || filters.status);
-  }
-
-  function renderMeta(d) {
-    els.now.textContent = '数据更新于 ' + d.now;
-    var line = '';
-    if (hasFilters()) {
-      line = '筛选结果 ' + d.matched + ' 条' + (d.shown < d.matched ? ('（只显示最近 ' + d.shown + ' 条）') : '');
-    } else {
-      line = '共 ' + d.matched + ' 条线索' + (d.shown < d.matched ? ('（只显示最近 ' + d.shown + ' 条）') : '');
-    }
-    els.line.textContent = line;
-    if (role !== 'admin') { show(els.readnote, true); }
-  }
-
+  var facetsLoaded = false;
   function renderFacets(d) {
     var fa = d.facets || {};
-    fillSelect(f.source, (fa.sources || []).map(function (s) { return { value: s.value, label: s.label, n: s.n }; }));
-    fillSelect(f.country, (fa.countries || []).map(function (c) { return { value: c.value, label: c.value, n: c.n }; }));
+    var srcs = (fa.sources || []).map(function (s) { return { value: s.value, label: s.label + '（' + s.n + '）' }; });
+    var ctys = (fa.countries || []).map(function (c) { return { value: c.value, label: (c.value === '__empty' ? '未填写' : c.value) + '（' + c.n + '）' }; });
+    fillSelect(el.source, srcs);
+    fillSelect(el.country, ctys);
+    facetsLoaded = true;
+  }
+
+  var lastData = null;
+  function renderAll(d) {
+    lastData = d;
+    renderStats(d);
+    if (!facetsLoaded) { renderFacets(d); }
+
+    el.now.textContent = d.now;
+    var lineText = (hasFilters() ? '筛选结果 ' : '当前显示 ') + '<b>' + d.matched + '</b> 条';
+    if (d.shown < d.matched) { lineText += '（只显示最近 ' + d.shown + ' 条）'; }
+    el.line.innerHTML = lineText;
+
+    show(el.loading, false);
+    show(el.error, false);
+
+    if (!d.days || !d.days.length) {
+      list.textContent = '';
+      list.hidden = true;
+      if (hasFilters()) { show(el.noresult, true); show(el.empty, false); }
+      else { show(el.empty, true); show(el.noresult, false); }
+      return;
+    }
+    show(el.empty, false);
+    show(el.noresult, false);
+    list.hidden = false;
+    list.textContent = '';
+
+    d.days.forEach(function (day) {
+      var sec = tplDay.content.firstElementChild.cloneNode(true);
+      sec.dataset.date = day.date;
+      var dt = q('[data-el="day-title"]', sec);
+      if (day.label === '今天' || day.label === '昨天') {
+        dt.innerHTML = day.label + '<em>' + day.date + ' ' + day.wd + '</em>';
+      } else {
+        dt.innerHTML = day.date + '<em>' + day.wd + '</em>';
+      }
+      q('[data-el="day-count"]', sec).textContent = day.count + ' 条';
+      var host = q('[data-el="day-rows"]', sec);
+      day.leads.forEach(function (l) { host.appendChild(buildLead(l)); });
+      list.appendChild(sec);
+    });
   }
 
   function load(spin) {
-    if (spin) { show(els.loading, true); }
-    show(els.error, false);
+    if (spin) {
+      show(el.loading, true);
+      show(el.error, false);
+      show(el.empty, false);
+      show(el.noresult, false);
+      list.hidden = true;
+    }
     return apiGet('list', qsOfFilters()).then(function (d) {
-      show(els.loading, false);
-      renderStats(d);
-      renderFacets(d);
-      renderMeta(d);
-      renderList(d);
+      renderAll(d);
     }).catch(function (e) {
-      show(els.loading, false);
-      els.error.textContent = '加载失败：' + e.message + '（点这里重试）';
-      els.error.onclick = function () { load(true); };
-      show(els.error, true);
+      show(el.loading, false);
+      list.hidden = true;
+      show(el.empty, false);
+      show(el.noresult, false);
+      if (el.errorMsg) { el.errorMsg.textContent = '加载失败：' + e.message + '。登录状态还在，重试一下就行。'; }
+      show(el.error, true);
     });
   }
 
-  /* ---- filter wiring ---- */
-  function readFilters() {
-    filters.from = f.from.value || '';
-    filters.to = f.to.value || '';
-    filters.source = f.source.value || '';
-    filters.country = f.country.value || '';
-    filters.status = f.status.value || '';
-    filters.q = (f.q.value || '').trim();
+  /* ---------- events ---------- */
+  [el.from, el.to, el.source, el.country].forEach(function (n) {
+    n.addEventListener('change', function () { load(false); });
+  });
+  var kwT = null;
+  el.kw.addEventListener('input', function () {
+    clearTimeout(kwT);
+    kwT = setTimeout(function () { load(false); }, 380);
+  });
+  el.filters.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    load(true);
+  });
+  function resetFilters() {
+    el.from.value = ''; el.to.value = ''; el.source.value = ''; el.country.value = ''; el.kw.value = '';
+    load(true);
   }
-  ['from', 'to', 'source', 'country', 'status'].forEach(function (k) {
-    f[k].addEventListener('change', function () { readFilters(); load(false); });
-  });
-  var qTimer = null;
-  f.q.addEventListener('input', function () {
-    clearTimeout(qTimer);
-    qTimer = setTimeout(function () { readFilters(); load(false); }, 350);
-  });
-  document.getElementById('f-reset').addEventListener('click', function () {
-    f.from.value = ''; f.to.value = ''; f.source.value = ''; f.country.value = '';
-    f.status.value = ''; f.q.value = '';
-    readFilters(); load(true);
-  });
-  document.getElementById('f-export').addEventListener('click', function () {
+  el.reset.addEventListener('click', resetFilters);
+  if (el.reset2) { el.reset2.addEventListener('click', resetFilters); }
+  if (el.retry) { el.retry.addEventListener('click', function () { load(true); }); }
+  if (el.refresh) { el.refresh.addEventListener('click', function () { load(true); }); }
+  el.exportBtn.addEventListener('click', function () {
     var qs = qsOfFilters();
-    window.location.href = API + '?action=export' + (qs ? '&' + qs : '');
-  });
-  document.getElementById('logout').addEventListener('click', function () {
-    apiPost('logout', {}).then(function () { location.reload(); }).catch(function () { location.reload(); });
+    window.location.href = API + '?action=export' + (qs ? ('&' + qs) : '');
   });
 
   load(true);
