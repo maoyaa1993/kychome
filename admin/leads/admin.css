@@ -505,3 +505,10 @@ body.is-readonly .st-set .lock{display:block}
 .lead-more[open] > summary::after{content:"▴"}
 .lead-more .raw{margin-top:5px;padding:9px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-family:var(--mono);font-size:11px;line-height:1.7;color:var(--ink-2);overflow-wrap:anywhere;white-space:pre-wrap}
 .lead-more .raw b{color:var(--ink);font-weight:500}
+
+/* 375 手机上只读账号：顶栏放不下「只读账号 + 账号名 + 退出」，只留徽章 + 退出 */
+@media (max-width:480px){
+  body.is-readonly .acct{display:none}
+  .adm-bar .in{gap:8px}
+  .brand b{overflow:hidden;text-overflow:ellipsis}
+}
