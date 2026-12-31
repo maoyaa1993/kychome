@@ -129,6 +129,10 @@ button,input,select{font:inherit;color:inherit}
 .lead-act{flex:0 0 auto;display:flex;align-items:center;padding:0 12px 0 0}
 .st-sel{min-height:38px;padding:6px 10px;border:1px solid var(--line-2);border-radius:9px;background:#fff;font-size:12.5px;color:var(--ink-2);cursor:pointer}
 .st-sel[disabled]{display:none}
+.lead[data-status="new"] .st-sel{color:var(--green);border-color:rgba(14,90,74,.35);background:rgba(14,90,74,.06);font-weight:600}
+.lead[data-status="contacted"] .st-sel{color:#1B4F7E;border-color:#CFE3F5;background:#EAF3FB;font-weight:600}
+.lead[data-status="invalid"] .st-sel{color:var(--ink-3);border-color:var(--line);background:#F1F1EF;font-weight:600}
+.lead[data-status="deleted"] .st-sel{color:var(--danger);border-color:#F0C3BD;background:#FDECEA;font-weight:600}
 
 /* body */
 .lead-body{border-top:1px solid var(--line);padding:14px 16px 12px;background:#FCFDFB}

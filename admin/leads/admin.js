@@ -170,6 +170,8 @@
     var st = eel(node, 'l-status');
     st.textContent = l.statusLabel;
     st.classList.add('st-' + l.status);
+    /* admins change the status with the <select> (coloured by data-status); the pill is only for read-only accounts */
+    if (role === 'admin') { st.style.display = 'none'; }
 
     /* body */
     var b = eel(node, 'body');
